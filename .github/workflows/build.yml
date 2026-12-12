@@ -518,7 +518,10 @@ jobs:
           GT4R_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           trap 'rm -f "$RUNNER_TEMP/gt4r-release.jks"' EXIT # also when Gradle fails
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gt4r-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/gt4r-release.jks" ||
+            { echo "::error::ANDROID_KEYSTORE_BASE64 is not valid Base64; reset it from a clean base64 encoding of the .jks file (docs/BUILDING.md, Making a release)"; exit 1; }
+          [ -s "$RUNNER_TEMP/gt4r-release.jks" ] ||
+            { echo "::error::ANDROID_KEYSTORE_BASE64 decoded to an empty keystore"; exit 1; }
           GT4R_KEYSTORE="$RUNNER_TEMP/gt4r-release.jks" ./gradlew --no-daemon assembleRelease
       # Signed (an unsigned build is app-release-unsigned.apk and has no app-release.apk), not debuggable, and on a
       # release run versionName = the tag's x.y.z (v0.1.0, v0.1.0-citest: 0.1.0), so the release's APK can't carry
@@ -632,7 +635,10 @@ jobs:
           GT4R_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           trap 'rm -f "$RUNNER_TEMP/gt4r-release.jks"' EXIT # also when Gradle fails
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gt4r-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/gt4r-release.jks" ||
+            { echo "::error::ANDROID_KEYSTORE_BASE64 is not valid Base64; reset it from a clean base64 encoding of the .jks file (docs/BUILDING.md, Making a release)"; exit 1; }
+          [ -s "$RUNNER_TEMP/gt4r-release.jks" ] ||
+            { echo "::error::ANDROID_KEYSTORE_BASE64 decoded to an empty keystore"; exit 1; }
           GT4R_KEYSTORE="$RUNNER_TEMP/gt4r-release.jks" ./gradlew --no-daemon assembleRelease -Pquest
       # As the phone APK's (signed, not debuggable, the tag's version), and the headset's: head tracking required, the
       # OpenXR loader in, arm64 only.

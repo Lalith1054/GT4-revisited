@@ -345,12 +345,11 @@ which removes its saves). Make the key once, on your own computer:
    folder):
 
    ```bash
-   base64 -i gt4r-release.jks | gh secret set ANDROID_KEYSTORE_BASE64
+   openssl base64 -A -in gt4r-release.jks | gh secret set ANDROID_KEYSTORE_BASE64
    gh secret set ANDROID_KEYSTORE_PASSWORD
    ```
 
-   The second command asks for the password. On Linux, `base64 -w0 gt4r-release.jks` in place of
-   `base64 -i gt4r-release.jks`. `gh secret list` shows both names (never their values).
+   The second command asks for the password. `gh secret list` shows both names (never their values).
 4. Delete the `gt4r-release.jks` you made in step 1 from that folder once it is in the password
    manager.
 
